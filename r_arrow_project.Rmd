@@ -1,0 +1,68 @@
+---
+title: "r_arrow_project"
+author: "Anshal Majmudar"
+date: "2026-08-01"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+# Hi everyone for this project I will be focusing on doing descriptive analysis on a large dataset - the NYC taxi cabs dataset which has 1.7 millions rows! Let us begin by putting the libraries we want to use and the dataset!
+librarian::shelf(arrow, dplyr, tidyr, naniar, janitor, DescTools)
+
+# Let us use arrow to load the file since it is so large! We want to look at the most recent data, 2022, instead of previous years. Let us open that file up!  
+# Explanation: When dealing with a zip file with multiple files of data, we have to check and see if the dataset is parquet, csv, xlsx, or some other format. We have to "open" that dataset, so that we can then filter by the year, or name, or some other indicator to open it up further. We then "collect" that specific data file by year or name, into a dataframe to use it for statistical analysis or some other methodology. Make sure to drop NA values if listed, or entire NA columns if part of the dataset! 
+# A. Opening the dataset!
+nyc_taxi_cabs = open_dataset(sources = "Datasets", 
+                             format = "parquet",# The files for 2022 are parquet files, so we read them that way. 
+                             unify_schemas = T) #  Combine all columns here in Schema of dataset (names, values)
+
+# B. Converting it into usable dataset!
+nyc_taxi_cabs = nyc_taxi_cabs %>%
+  filter(year == 2022) %>%
+  collect()
+
+# By moving all the years to Datasets, we could easily filter the year we want for that specific data! 
+
+# C. Remove NA column values! 
+nyc_taxi_cabs = nyc_taxi_cabs %>%
+  remove_empty("cols")
+
+# Great! We can work with the dataset now! Note: We will simply use na.rm to ignore NA values in columns we need for calculations! 
+nyc_taxi_cabs
+```
+
+```{r}
+# Descriptive Statistics
+# We are looking at the year 2022, and the month of January for Taxi Cab rides in NYC. Let's take a glimpse into the dataset first! 
+glimpse(nyc_taxi_cabs) # Wow, 5442 rows, and 20 columns!
+
+# Now let us take a look at the statistical summary of the dataset! 
+summary(nyc_taxi_cabs$trip_distance)
+
+# The minimum trip distance is 0 and maximum trip distance is 40.880! 
+
+# A. Sum. I want to find the TOTAL amount of passengers that took a taxi cab in January in 2022. 
+nyc_taxi_cabs %>%
+  summarise(total_passengers = sum(passenger_count, na.rm = T)) # Wow, 7229 passengers! 
+
+# We found: CMT took 1895 Passengers
+# We found: VTS took 5334 Passengers. That's a big difference! 
+
+# B. Mean. What about the average trip distance taken by passengers in January in 2022? 
+nyc_taxi_cabs %>%
+  summarise(avg_trip = mean(trip_distance, na.rm = T)) # The average trip distance is 3.05 miles rounded! 
+
+# C. Mode. What about the most frequent payment method? 
+nyc_taxi_cabs %>% 
+  reframe(freq_payment = Mode(payment_type,na.rm = T)) # Credit Card is the most frequently recurring payment type! 
+# D. Median. What is the median fare_amount? 
+nyc_taxi_cabs %>%
+  summarise(med_fare = median(fare_amount, na.rm = T)) # The median fare amount is 9 USD! 
+
+# This is basic look on how we would do basic descriptive statistics with such a large dataset! 
+```
+
