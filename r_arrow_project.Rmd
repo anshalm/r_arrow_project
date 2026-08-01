@@ -43,7 +43,7 @@ glimpse(nyc_taxi_cabs) # Wow, 5442 rows, and 20 columns!
 # Now let us take a look at the statistical summary of the dataset! 
 summary(nyc_taxi_cabs$trip_distance)
 
-# The minimum trip distance is 0 and maximum trip distance is 40.880! 
+# The minimum trip distance is 0 miles and maximum trip distance is 40.880 miles! 
 
 # A. Sum. I want to find the TOTAL amount of passengers that took a taxi cab in January in 2022. 
 nyc_taxi_cabs %>%
