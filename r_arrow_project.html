@@ -443,11 +443,14 @@ summary(nyc_taxi_cabs$trip_distance)</code></pre>
 
 # A. Sum. I want to find the TOTAL amount of passengers that took a taxi cab in January in 2022. 
 nyc_taxi_cabs %&gt;%
-  summarise(total_passengers = sum(passenger_count, na.rm = T)) # Wow, 7229 passengers! </code></pre>
-<pre><code>## # A tibble: 1 × 1
-##   total_passengers
-##              &lt;int&gt;
-## 1             7229</code></pre>
+  group_by(vendor_name) %&gt;%
+  summarise(total_passengers = sum(passenger_count, na.rm = T))</code></pre>
+<pre><code>## # A tibble: 3 × 2
+##   vendor_name total_passengers
+##   &lt;chr&gt;                  &lt;int&gt;
+## 1 CMT                     1895
+## 2 VTS                     5334
+## 3 &lt;NA&gt;                       0</code></pre>
 <pre class="r"><code># We found: CMT took 1895 Passengers
 # We found: VTS took 5334 Passengers. That&#39;s a big difference! 
 
